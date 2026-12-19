@@ -2,7 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Lock, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  Database,
+  FileCheck2,
+  KeyRound,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import { FieldError, fieldInputClass } from "@/components/FieldError";
 import {
   extractFieldErrors,
@@ -123,295 +130,401 @@ export function LoginClient({
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white shadow-xs">
+    <div className="min-h-screen bg-[#05070b] text-slate-100 grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Showcase Panel */}
+      <div className="relative hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between overflow-hidden border-r border-sky-500/15 bg-[#060910] p-12">
+        <div
+          className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-sky-400/12 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-400/10 text-sky-300 shadow-[0_0_24px_rgba(56,189,248,0.2)]">
             <ShieldCheck className="h-5 w-5" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            SecureVault
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Micro-Finance Customer &amp; Operations Portal
-          </p>
+          <div>
+            <p className="text-base font-semibold tracking-tight text-slate-100">
+              SecureVault
+            </p>
+            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-sky-400">
+              Micro-Finance Core
+            </p>
+          </div>
         </div>
 
-        {initialAlert === "tampered" && (
-          <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-            <div>
-              <p className="font-medium">Session integrity check failed</p>
-              <p className="mt-0.5 text-xs text-rose-700">
-                Your session cookie was modified and has been cleared. This
-                event was recorded in the security audit log.
+        <div className="relative z-10 max-w-xl space-y-8">
+          <div className="space-y-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-medium text-sky-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-sky-400 animate-pulse" />
+              Zero-Trust Internal Lending Gateway
+            </span>
+            <h1 className="text-4xl font-semibold tracking-tight text-white leading-tight">
+              Cryptographically verifiable{" "}
+              <span className="text-sky-400">micro-finance</span> operations.
+            </h1>
+            <p className="text-sm leading-relaxed text-slate-400">
+              Isolated workstation access for customers, loan officers,
+              compliance auditors, and IT operations—backed by field-level PII
+              encryption and tamper-evident decision proofs.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5">
+            <div className="rounded-2xl border border-slate-800/90 bg-[#0a101b]/90 p-4 space-y-1.5">
+              <KeyRound className="h-4 w-4 text-sky-400" />
+              <p className="text-xs font-semibold text-slate-100">
+                Argon2id + TOTP MFA
+              </p>
+              <p className="text-[11px] text-slate-400">
+                Memory-hard password hashing with mandatory 2FA for staff roles.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-800/90 bg-[#0a101b]/90 p-4 space-y-1.5">
+              <Database className="h-4 w-4 text-sky-400" />
+              <p className="text-xs font-semibold text-slate-100">
+                AES-256-GCM Vault
+              </p>
+              <p className="text-[11px] text-slate-400">
+                Unique IV per record for CNIC, income, and payout accounts.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-800/90 bg-[#0a101b]/90 p-4 space-y-1.5">
+              <FileCheck2 className="h-4 w-4 text-sky-400" />
+              <p className="text-xs font-semibold text-slate-100">
+                Ed25519 Loan Proofs
+              </p>
+              <p className="text-[11px] text-slate-400">
+                Every approval or rejection is asymmetrically signed at rest.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-800/90 bg-[#0a101b]/90 p-4 space-y-1.5">
+              <Lock className="h-4 w-4 text-sky-400" />
+              <p className="text-xs font-semibold text-slate-100">
+                SHA-256 Audit Chain
+              </p>
+              <p className="text-[11px] text-slate-400">
+                Append-only hash-linked compliance trail with instant verify.
               </p>
             </div>
           </div>
-        )}
+        </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs">
-          <div className="mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm">
-            <button
-              type="button"
-              onClick={() => {
-                setMode("login");
-                setError(null);
-                setFieldErrors({});
-              }}
-              className={`rounded-md py-1.5 font-medium transition cursor-pointer ${
-                mode === "login"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("register");
-                setError(null);
-                setFieldErrors({});
-              }}
-              className={`rounded-md py-1.5 font-medium transition cursor-pointer ${
-                mode === "register"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              New customer
-            </button>
+        <div className="relative z-10 flex items-center justify-between border-t border-slate-800/80 pt-5 text-xs text-slate-500 font-mono">
+          <span>TLS 1.3 · STRICT RBAC</span>
+          <span className="text-sky-300/80">INTERNAL LAN PORTAL</span>
+        </div>
+      </div>
+
+      {/* Right Auth Column */}
+      <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center px-5 py-10 sm:px-8">
+        <div className="w-full max-w-md space-y-6">
+          <div className="flex items-center gap-3 lg:hidden">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-400/35 bg-sky-400/10 text-sky-300">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold text-slate-100">
+                SecureVault
+              </h1>
+              <p className="text-xs text-sky-400">
+                Micro-Finance Operations Portal
+              </p>
+            </div>
           </div>
 
-          {error && (
-            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-              {error}
+          {initialAlert === "tampered" && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-950/30 p-4 text-sm text-rose-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <div>
+                <p className="font-semibold text-rose-300">
+                  Session integrity check failed
+                </p>
+                <p className="mt-0.5 text-xs text-rose-300/80">
+                  Your session cookie was modified and has been cleared. This
+                  event was recorded in the security audit log.
+                </p>
+              </div>
             </div>
           )}
 
-          {mode === "login" ? (
-            <form onSubmit={handleLogin} noValidate className="space-y-4">
-              <div>
-                <label
-                  htmlFor="login-email"
-                  className="block text-xs font-medium text-slate-700 mb-1.5"
-                >
-                  Email address
-                </label>
-                <input
-                  id="login-email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    clearFieldError("email");
-                  }}
-                  placeholder="name@securevault.com"
-                  className={fieldInputClass(
-                    Boolean(fieldErrors.email),
-                    "px-3.5 py-2.5"
-                  )}
-                />
-                <FieldError message={fieldErrors.email} />
-              </div>
+          <div className="rounded-2xl border border-sky-500/20 bg-[#0b111c] p-6 sm:p-8 shadow-[0_0_45px_rgba(0,0,0,0.75)]">
+            <div className="mb-6">
+              <h2 className="text-xl font-semibold text-slate-100">
+                {mode === "login" ? "Sign in to workspace" : "Customer onboarding"}
+              </h2>
+              <p className="mt-1 text-xs text-slate-400">
+                {mode === "login"
+                  ? "Enter your credentials to access your role portal."
+                  : "Create an encrypted customer profile and apply for loans."}
+              </p>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="login-password"
-                  className="block text-xs font-medium text-slate-700 mb-1.5"
-                >
-                  Password
-                </label>
-                <input
-                  id="login-password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    clearFieldError("password");
-                  }}
-                  placeholder="Enter your password"
-                  className={fieldInputClass(
-                    Boolean(fieldErrors.password),
-                    "px-3.5 py-2.5"
-                  )}
-                />
-                <FieldError message={fieldErrors.password} />
-              </div>
-
+            <div className="mb-6 flex border-b border-slate-800 text-sm">
               <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  setError(null);
+                  setFieldErrors({});
+                }}
+                className={`flex-1 pb-2.5 text-center font-medium transition cursor-pointer border-b-2 ${
+                  mode === "login"
+                    ? "border-sky-400 text-sky-300"
+                    : "border-transparent text-slate-500 hover:text-slate-200"
+                }`}
               >
-                {loading ? "Signing in..." : "Sign in"}
+                Sign in
               </button>
-            </form>
-          ) : (
-            <form onSubmit={handleRegister} noValidate className="space-y-3.5">
-              <div>
-                <label
-                  htmlFor="reg-name"
-                  className="block text-xs font-medium text-slate-700 mb-1"
-                >
-                  Full name
-                </label>
-                <input
-                  id="reg-name"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    clearFieldError("fullName");
-                  }}
-                  placeholder="e.g. Sara Ahmed"
-                  className={fieldInputClass(
-                    Boolean(fieldErrors.fullName),
-                    "px-3.5 py-2"
-                  )}
-                />
-                <FieldError message={fieldErrors.fullName} />
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("register");
+                  setError(null);
+                  setFieldErrors({});
+                }}
+                className={`flex-1 pb-2.5 text-center font-medium transition cursor-pointer border-b-2 ${
+                  mode === "register"
+                    ? "border-sky-400 text-sky-300"
+                    : "border-transparent text-slate-500 hover:text-slate-200"
+                }`}
+              >
+                New customer
+              </button>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="reg-email"
-                  className="block text-xs font-medium text-slate-700 mb-1"
-                >
-                  Email address
-                </label>
-                <input
-                  id="reg-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    clearFieldError("email");
-                  }}
-                  placeholder="you@example.com"
-                  className={fieldInputClass(
-                    Boolean(fieldErrors.email),
-                    "px-3.5 py-2"
-                  )}
-                />
-                <FieldError message={fieldErrors.email} />
+            {error && (
+              <div className="mb-4 rounded-xl border border-rose-500/35 bg-rose-950/30 px-3.5 py-2.5 text-xs font-medium text-rose-300">
+                {error}
               </div>
+            )}
 
-              <div>
-                <label
-                  htmlFor="reg-password"
-                  className="block text-xs font-medium text-slate-700 mb-1"
-                >
-                  Password (10+ characters)
-                </label>
-                <input
-                  id="reg-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    clearFieldError("password");
-                  }}
-                  placeholder="Choose a strong password"
-                  className={fieldInputClass(
-                    Boolean(fieldErrors.password),
-                    "px-3.5 py-2"
-                  )}
-                />
-                <FieldError message={fieldErrors.password} />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {mode === "login" ? (
+              <form onSubmit={handleLogin} noValidate className="space-y-4">
                 <div>
                   <label
-                    htmlFor="reg-cnic"
-                    className="block text-xs font-medium text-slate-700 mb-1"
+                    htmlFor="login-email"
+                    className="block text-xs font-medium text-slate-300 mb-1.5"
                   >
-                    CNIC / National ID
+                    Email address
                   </label>
                   <input
-                    id="reg-cnic"
+                    id="login-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearFieldError("email");
+                    }}
+                    placeholder="name@securevault.com"
+                    className={fieldInputClass(
+                      Boolean(fieldErrors.email),
+                      "px-3.5 py-2.5"
+                    )}
+                  />
+                  <FieldError message={fieldErrors.email} />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="login-password"
+                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="login-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearFieldError("password");
+                    }}
+                    placeholder="Enter your password"
+                    className={fieldInputClass(
+                      Boolean(fieldErrors.password),
+                      "px-3.5 py-2.5"
+                    )}
+                  />
+                  <FieldError message={fieldErrors.password} />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-300 disabled:opacity-50 cursor-pointer shadow-[0_0_20px_rgba(56,189,248,0.22)]"
+                >
+                  {loading ? "Authenticating..." : "Sign in"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} noValidate className="space-y-3.5">
+                <div>
+                  <label
+                    htmlFor="reg-name"
+                    className="block text-xs font-medium text-slate-300 mb-1"
+                  >
+                    Full name
+                  </label>
+                  <input
+                    id="reg-name"
                     type="text"
-                    value={cnic}
+                    value={fullName}
                     onChange={(e) => {
-                      setCnic(e.target.value);
-                      clearFieldError("cnic");
+                      setFullName(e.target.value);
+                      clearFieldError("fullName");
                     }}
-                    placeholder="35202-1234567-1"
+                    placeholder="e.g. Sara Ahmed"
                     className={fieldInputClass(
-                      Boolean(fieldErrors.cnic),
-                      "px-3 py-2"
+                      Boolean(fieldErrors.fullName),
+                      "px-3.5 py-2"
                     )}
                   />
-                  <FieldError message={fieldErrors.cnic} />
+                  <FieldError message={fieldErrors.fullName} />
                 </div>
+
                 <div>
                   <label
-                    htmlFor="reg-income"
-                    className="block text-xs font-medium text-slate-700 mb-1"
+                    htmlFor="reg-email"
+                    className="block text-xs font-medium text-slate-300 mb-1"
                   >
-                    Monthly income (PKR)
+                    Email address
                   </label>
                   <input
-                    id="reg-income"
-                    type="number"
-                    value={monthlyIncome}
+                    id="reg-email"
+                    type="email"
+                    value={email}
                     onChange={(e) => {
-                      setMonthlyIncome(e.target.value);
-                      clearFieldError("monthlyIncome");
+                      setEmail(e.target.value);
+                      clearFieldError("email");
                     }}
-                    placeholder="75000"
+                    placeholder="you@example.com"
                     className={fieldInputClass(
-                      Boolean(fieldErrors.monthlyIncome),
-                      "px-3 py-2"
+                      Boolean(fieldErrors.email),
+                      "px-3.5 py-2"
                     )}
                   />
-                  <FieldError message={fieldErrors.monthlyIncome} />
+                  <FieldError message={fieldErrors.email} />
                 </div>
-              </div>
 
-              <div>
-                <label
-                  htmlFor="reg-bank"
-                  className="block text-xs font-medium text-slate-700 mb-1"
+                <div>
+                  <label
+                    htmlFor="reg-password"
+                    className="block text-xs font-medium text-slate-300 mb-1"
+                  >
+                    Password (10+ characters)
+                  </label>
+                  <input
+                    id="reg-password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearFieldError("password");
+                    }}
+                    placeholder="Choose a strong password"
+                    className={fieldInputClass(
+                      Boolean(fieldErrors.password),
+                      "px-3.5 py-2"
+                    )}
+                  />
+                  <FieldError message={fieldErrors.password} />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="reg-cnic"
+                      className="block text-xs font-medium text-slate-300 mb-1"
+                    >
+                      CNIC / National ID
+                    </label>
+                    <input
+                      id="reg-cnic"
+                      type="text"
+                      value={cnic}
+                      onChange={(e) => {
+                        setCnic(e.target.value);
+                        clearFieldError("cnic");
+                      }}
+                      placeholder="35202-1234567-1"
+                      className={fieldInputClass(
+                        Boolean(fieldErrors.cnic),
+                        "px-3 py-2"
+                      )}
+                    />
+                    <FieldError message={fieldErrors.cnic} />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="reg-income"
+                      className="block text-xs font-medium text-slate-300 mb-1"
+                    >
+                      Monthly income (PKR)
+                    </label>
+                    <input
+                      id="reg-income"
+                      type="number"
+                      value={monthlyIncome}
+                      onChange={(e) => {
+                        setMonthlyIncome(e.target.value);
+                        clearFieldError("monthlyIncome");
+                      }}
+                      placeholder="75000"
+                      className={fieldInputClass(
+                        Boolean(fieldErrors.monthlyIncome),
+                        "px-3 py-2"
+                      )}
+                    />
+                    <FieldError message={fieldErrors.monthlyIncome} />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="reg-bank"
+                    className="block text-xs font-medium text-slate-300 mb-1"
+                  >
+                    Bank account / IBAN
+                  </label>
+                  <input
+                    id="reg-bank"
+                    type="text"
+                    value={bankAccount}
+                    onChange={(e) => {
+                      setBankAccount(e.target.value);
+                      clearFieldError("bankAccount");
+                    }}
+                    placeholder="PK36SCBL0000001123456702"
+                    className={fieldInputClass(
+                      Boolean(fieldErrors.bankAccount),
+                      "px-3.5 py-2 font-mono"
+                    )}
+                  />
+                  <FieldError message={fieldErrors.bankAccount} />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-300 disabled:opacity-50 cursor-pointer shadow-[0_0_20px_rgba(56,189,248,0.22)]"
                 >
-                  Bank account / IBAN
-                </label>
-                <input
-                  id="reg-bank"
-                  type="text"
-                  value={bankAccount}
-                  onChange={(e) => {
-                    setBankAccount(e.target.value);
-                    clearFieldError("bankAccount");
-                  }}
-                  placeholder="PK36SCBL0000001123456702"
-                  className={fieldInputClass(
-                    Boolean(fieldErrors.bankAccount),
-                    "px-3.5 py-2"
-                  )}
-                />
-                <FieldError message={fieldErrors.bankAccount} />
-              </div>
+                  {loading ? "Encrypting & creating..." : "Create customer account"}
+                </button>
+              </form>
+            )}
+          </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-              >
-                {loading ? "Creating account..." : "Create customer account"}
-              </button>
-            </form>
-          )}
+          <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500">
+            <Lock className="h-3.5 w-3.5 text-sky-400" />
+            <span>Protected by Argon2id, AES-256-GCM &amp; HMAC sessions</span>
+          </p>
         </div>
-
-        <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-slate-400">
-          <Lock className="h-3.5 w-3.5" />
-          <span>Protected by Argon2id, AES-256-GCM &amp; signed sessions</span>
-        </p>
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { Role } from "@/generated/prisma/client";
 import { ROLE_LABELS, requirePageSession } from "@/lib/rbac";
-import { PortalShell } from "@/components/PortalShell";
 import { PageLoader } from "@/components/PageLoader";
 import { CustomerPortal } from "./CustomerPortal";
 
@@ -11,13 +10,12 @@ async function CustomerContent() {
   });
 
   return (
-    <PortalShell
+    <CustomerPortal
+      userId={user.id}
       userName={user.fullName}
       userEmail={user.email}
       roleLabel={ROLE_LABELS[user.role]}
-    >
-      <CustomerPortal userId={user.id} userName={user.fullName} />
-    </PortalShell>
+    />
   );
 }
 

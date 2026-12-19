@@ -4,10 +4,14 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Eye,
+  FileCheck2,
+  ScrollText,
   ShieldAlert,
   ShieldCheck,
+  Users,
   X,
 } from "lucide-react";
+import { PortalShell, type PortalNavItem } from "@/components/PortalShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FieldError, fieldInputClass } from "@/components/FieldError";
 import {
@@ -135,7 +139,15 @@ function formatPkr(val: number | string) {
   return Number.isNaN(n) ? String(val) : `PKR ${n.toLocaleString("en-PK")}`;
 }
 
-export function AuditorPortal() {
+export function AuditorPortal({
+  userName,
+  userEmail,
+  roleLabel,
+}: {
+  userName: string;
+  userEmail: string;
+  roleLabel: string;
+}) {
   const [tab, setTab] = useState<Tab>("loans");
   const [loans, setLoans] = useState<AuditLoan[]>([]);
   const [logs, setLogs] = useState<AuditEntry[]>([]);
@@ -328,104 +340,47 @@ export function AuditorPortal() {
     }
   }
 
+  const tamperedCount = loans.filter(
+    (l) =>
+      loanVerifyMap[l.id]?.valid === false || l.signatureStatus === "TAMPERED"
+  ).length;
+
+  const navItems: PortalNavItem[] = [
+    {
+      id: "loans",
+      label: "Loan Integrity",
+      icon: <FileCheck2 className="h-4 w-4" />,
+      badge: tamperedCount,
+    },
+    {
+      id: "logs",
+      label: "Audit Trail",
+      icon: <ScrollText className="h-4 w-4" />,
+    },
+    {
+      id: "customers",
+      label: "Customers",
+      icon: <Users className="h-4 w-4" />,
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Compliance &amp; Audit
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Read-only cryptographic verification of loan decisions and audit
-            history.
-          </p>
-        </div>
-
-        <div className="inline-flex rounded-lg bg-slate-200/70 p-1 text-sm self-start">
-          <button
-            type="button"
-            onClick={() => setTab("loans")}
-            className={`rounded-md px-3 py-1.5 font-medium transition cursor-pointer ${
-              tab === "loans"
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Loan Integrity
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("logs")}
-            className={`rounded-md px-3 py-1.5 font-medium transition cursor-pointer ${
-              tab === "logs"
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Audit Trail
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("customers")}
-            className={`rounded-md px-3 py-1.5 font-medium transition cursor-pointer ${
-              tab === "customers"
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Customers
-          </button>
-        </div>
-      </div>
-
-      {/* Audit Chain Integrity Hero Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-              chainResult === null
-                ? "bg-slate-100 text-slate-700"
-                : chainResult.valid
-                  ? "bg-emerald-50 text-emerald-600"
-                  : "bg-rose-50 text-rose-600"
-            }`}
-          >
-            {chainResult?.valid === false ? (
-              <ShieldAlert className="h-5 w-5" />
-            ) : (
-              <ShieldCheck className="h-5 w-5" />
-            )}
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-slate-900">
-              Audit Log Hash Chain
-            </p>
-            {chainResult === null ? (
-              <p className="text-xs text-slate-500 mt-0.5">
-                Verify every SHA-256 link and Ed25519 signature from entry #1 to
-                latest.
-              </p>
-            ) : chainResult.valid ? (
-              <p className="text-xs text-emerald-700 mt-0.5 flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Chain intact — all {chainResult.totalChecked} signed entries
-                verified in {chainResult.durationMs} ms.
-              </p>
-            ) : (
-              <p className="text-xs font-medium text-rose-700 mt-0.5">
-                Integrity failure at entry #{chainResult.brokenAtId}:{" "}
-                {chainResult.reason}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+    <PortalShell
+      userName={userName}
+      userEmail={userEmail}
+      roleLabel={roleLabel}
+      pageTitle="Compliance & Audit"
+      pageSubtitle="Read-only cryptographic verification of loan decisions and SHA-256 audit history."
+      navItems={navItems}
+      activeNav={tab}
+      onNavChange={(id) => setTab(id as Tab)}
+      headerActions={
+        <div className="flex items-center gap-2">
           {chainResult && (
             <button
               type="button"
               onClick={() => setShowChainProof(true)}
-              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+              className="hidden sm:inline-flex rounded-xl border border-slate-800 bg-[#0b111c] px-3 py-2 text-xs font-medium text-sky-300 hover:border-sky-400/40 cursor-pointer"
             >
               View proof
             </button>
@@ -434,664 +389,745 @@ export function AuditorPortal() {
             type="button"
             onClick={handleVerifyChain}
             disabled={verifyingChain}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white transition hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+            className="rounded-xl bg-sky-400 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-300 disabled:opacity-50 cursor-pointer shadow-[0_0_18px_rgba(56,189,248,0.2)]"
           >
-            {verifyingChain ? "Verifying chain..." : "Verify audit chain"}
+            {verifyingChain ? "Verifying..." : "Verify audit chain"}
           </button>
         </div>
-      </div>
-
-      {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
-
-      {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-400">
-          Loading compliance records...
-        </div>
-      ) : tab === "loans" ? (
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs divide-y divide-slate-100">
-          {loans.map((loan) => {
-            const check = loanVerifyMap[loan.id];
-            const isTampered =
-              check?.valid === false || loan.signatureStatus === "TAMPERED";
-
-            return (
-              <div
-                key={loan.id}
-                className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-slate-900">
-                      {loan.customerName}
-                    </span>
-                    <span className="text-xs text-slate-400">
-                      CNIC ****-{loan.cnicLast4}
-                    </span>
-                    <StatusBadge
-                      variant={
-                        loan.status === "APPROVED"
-                          ? "success"
-                          : loan.status === "REJECTED"
-                            ? "danger"
-                            : "warning"
-                      }
-                    >
-                      {loan.status}
-                    </StatusBadge>
-                    {isTampered && (
-                      <StatusBadge variant="danger">
-                        <ShieldAlert className="h-3 w-3" />
-                        Tampering detected
-                      </StatusBadge>
-                    )}
-                    {check?.valid === true && (
-                      <StatusBadge variant="success">
-                        <ShieldCheck className="h-3 w-3" />
-                        Verified (Ed25519)
-                      </StatusBadge>
-                    )}
-                  </div>
-                  <p className="text-sm text-slate-700">
-                    <span className="font-semibold">
-                      {formatPkr(loan.requestedAmount)}
-                    </span>{" "}
-                    <span className="text-slate-400">
-                      ({loan.termMonths} mo)
-                    </span>{" "}
-                    — {loan.purpose}
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    {loan.decidedByName
-                      ? `Decided by ${loan.decidedByName}`
-                      : "Awaiting officer decision"}
-                  </p>
-                </div>
-
-                {loan.status !== "PENDING" && (
-                  <button
-                    type="button"
-                    disabled={verifyingLoanId === loan.id}
-                    onClick={() => handleVerifyLoan(loan)}
-                    className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition cursor-pointer shrink-0 self-start sm:self-auto disabled:opacity-50 ${
-                      isTampered
-                        ? "border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {verifyingLoanId === loan.id
-                      ? "Verifying..."
-                      : "Verify integrity"}
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ) : tab === "logs" ? (
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
-            <span className="text-sm font-medium text-slate-800">
-              Append-Only Trail ({logs.length})
-            </span>
-            <select
-              value={actionFilter}
-              onChange={(e) => handleFilterChange(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-slate-900 focus:outline-none"
+      }
+    >
+      <div className="space-y-6">
+        {/* Audit Chain Integrity Hero Card */}
+        <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-r from-[#091220] to-[#0a101a] p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
+                chainResult === null
+                  ? "border-sky-400/30 bg-sky-400/10 text-sky-300"
+                  : chainResult.valid
+                    ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300"
+                    : "border-rose-400/35 bg-rose-500/10 text-rose-300"
+              }`}
             >
-              <option value="">All events</option>
-              <option value="TAMPER_ALERT">TAMPER_ALERT</option>
-              <option value="VIEWED_TAMPER_ALERT">VIEWED_TAMPER_ALERT</option>
-              <option value="TAMPER_RESOLVED">TAMPER_RESOLVED</option>
-              <option value="ACCESS_DENIED">ACCESS_DENIED</option>
-              <option value="LOAN_APPROVED">LOAN_APPROVED</option>
-              <option value="LOAN_REJECTED">LOAN_REJECTED</option>
-              <option value="PII_LIST_ACCESSED">PII_LIST_ACCESSED</option>
-              <option value="AUDITOR_PII_UNMASKED">AUDITOR_PII_UNMASKED</option>
-              <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
-              <option value="LOGIN_FAILED">LOGIN_FAILED</option>
-              <option value="ACCOUNT_LOCKED">ACCOUNT_LOCKED</option>
-            </select>
+              {chainResult?.valid === false ? (
+                <ShieldAlert className="h-5 w-5" />
+              ) : (
+                <ShieldCheck className="h-5 w-5" />
+              )}
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-slate-100">
+                Audit Log Hash Chain
+              </p>
+              {chainResult === null ? (
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Verify every SHA-256 link and Ed25519 signature from entry #1
+                  to latest.
+                </p>
+              ) : chainResult.valid ? (
+                <p className="text-xs text-emerald-300 mt-0.5 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Chain intact — all {chainResult.totalChecked} signed entries
+                  verified in {chainResult.durationMs} ms.
+                </p>
+              ) : (
+                <p className="text-xs font-medium text-rose-300 mt-0.5">
+                  Integrity failure at entry #{chainResult.brokenAtId}:{" "}
+                  {chainResult.reason}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-medium text-slate-500">
-                <tr>
-                  <th className="px-4 py-3">#</th>
-                  <th className="px-4 py-3">Time</th>
-                  <th className="px-4 py-3">Actor</th>
-                  <th className="px-4 py-3">Action</th>
-                  <th className="px-4 py-3">Target</th>
-                  <th className="px-4 py-3">Hash</th>
-                  <th className="px-4 py-3 text-right">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {logs.map((entry) => {
-                  const isAlert =
-                    entry.action === "TAMPER_ALERT" ||
-                    entry.action === "VIEWED_TAMPER_ALERT" ||
-                    entry.action === "ACCESS_DENIED" ||
-                    entry.action === "ACCOUNT_LOCKED";
-                  return (
-                    <tr key={entry.id} className="hover:bg-slate-50/50">
-                      <td className="px-4 py-3 font-mono text-slate-400">
-                        {entry.id}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-slate-500">
-                        {new Date(entry.timestamp).toLocaleString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="font-medium text-slate-800">
-                          {entry.actorName}
-                        </span>
-                        <span className="ml-1.5 text-slate-400">
-                          {entry.actorRole}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
+          {chainResult && (
+            <button
+              type="button"
+              onClick={() => setShowChainProof(true)}
+              className="sm:hidden self-start rounded-xl border border-sky-400/30 bg-sky-400/10 px-3.5 py-2 text-xs font-medium text-sky-300 cursor-pointer"
+            >
+              View chain proof
+            </button>
+          )}
+        </div>
+
+        {error && (
+          <div className="rounded-xl border border-rose-500/35 bg-rose-950/30 px-4 py-3 text-sm text-rose-300">
+            {error}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="rounded-2xl border border-slate-800 bg-[#0b111c] p-10 text-center text-sm text-slate-500">
+            Loading compliance records...
+          </div>
+        ) : tab === "loans" ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {loans.map((loan) => {
+              const check = loanVerifyMap[loan.id];
+              const isTampered =
+                check?.valid === false || loan.signatureStatus === "TAMPERED";
+
+              return (
+                <div
+                  key={loan.id}
+                  className={`rounded-2xl border bg-[#0b111c] p-5 flex flex-col justify-between gap-4 ${
+                    isTampered
+                      ? "border-rose-500/40"
+                      : "border-slate-800/90 hover:border-sky-500/30"
+                  }`}
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-slate-100">
+                          {loan.customerName}
+                        </p>
+                        <p className="text-xs font-mono text-slate-500">
+                          CNIC ****-{loan.cnicLast4}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <StatusBadge
                           variant={
-                            entry.action === "TAMPER_RESOLVED"
+                            loan.status === "APPROVED"
                               ? "success"
-                              : isAlert
+                              : loan.status === "REJECTED"
                                 ? "danger"
-                                : "neutral"
+                                : "warning"
                           }
                         >
-                          {entry.action}
+                          {loan.status}
                         </StatusBadge>
-                      </td>
-                      <td className="px-4 py-3 text-slate-600 max-w-44 truncate">
-                        {entry.targetType} · {entry.targetId.slice(0, 12)}
-                      </td>
-                      <td
-                        className="px-4 py-3 font-mono text-slate-400"
-                        title={entry.currentLogHash}
-                      >
-                        {entry.currentLogHash.slice(0, 10)}…
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setInspectedLog(entry)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                        >
-                          <Eye className="h-3 w-3" />
-                          <span>Inspect</span>
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-medium text-slate-500">
-              <tr>
-                <th className="px-5 py-3">Customer</th>
-                <th className="px-5 py-3">CNIC</th>
-                <th className="px-5 py-3">Monthly income</th>
-                <th className="px-5 py-3">Bank account</th>
-                <th className="px-5 py-3 text-right">Access</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {customers.map((c) => (
-                <tr key={c.id}>
-                  <td className="px-5 py-3.5">
-                    <p className="font-medium text-slate-900">{c.fullName}</p>
-                    <p className="text-xs text-slate-400">{c.email}</p>
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-xs text-slate-700">
-                    {c.cnic}
-                  </td>
-                  <td className="px-5 py-3.5 text-slate-700">
-                    {c.masked ? c.monthlyIncome : formatPkr(c.monthlyIncome)}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-xs text-slate-600">
-                    {c.bankAccount}
-                  </td>
-                  <td className="px-5 py-3.5 text-right">
-                    {c.masked ? (
+                        {isTampered && (
+                          <StatusBadge variant="danger">
+                            <ShieldAlert className="h-3 w-3" />
+                            Tampering detected
+                          </StatusBadge>
+                        )}
+                        {check?.valid === true && (
+                          <StatusBadge variant="success">
+                            <ShieldCheck className="h-3 w-3" />
+                            Verified
+                          </StatusBadge>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-800/80 bg-[#060a12] px-3.5 py-2.5">
+                      <p className="text-base font-semibold text-sky-300">
+                        {formatPkr(loan.requestedAmount)}{" "}
+                        <span className="text-xs font-mono font-normal text-slate-500">
+                          ({loan.termMonths} mo)
+                        </span>
+                      </p>
+                      <p className="mt-1 text-xs text-slate-300">
+                        {loan.purpose}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-800/80 pt-3">
+                    <span className="text-xs text-slate-500">
+                      {loan.decidedByName
+                        ? `Decided by ${loan.decidedByName}`
+                        : "Awaiting officer decision"}
+                    </span>
+                    {loan.status !== "PENDING" && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setUnmaskTarget(c);
-                          setUnmaskReason("");
-                          setUnmaskErrors({});
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                        disabled={verifyingLoanId === loan.id}
+                        onClick={() => handleVerifyLoan(loan)}
+                        className={`rounded-xl border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer disabled:opacity-50 ${
+                          isTampered
+                            ? "border-rose-400/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
+                            : "border-sky-500/30 bg-sky-400/10 text-sky-300 hover:bg-sky-400/20"
+                        }`}
                       >
-                        <Eye className="h-3.5 w-3.5" />
-                        <span>Unmask</span>
+                        {verifyingLoanId === loan.id
+                          ? "Verifying..."
+                          : "Verify integrity"}
                       </button>
-                    ) : (
-                      <StatusBadge variant="info">Logged view</StatusBadge>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {unmaskTarget && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4">
-          <form
-            onSubmit={handleUnmaskSubmit}
-            noValidate
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-lg space-y-4"
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Audited PII Inspection
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Viewing full details for {unmaskTarget.fullName} will be
-                  permanently logged in the audit chain.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setUnmaskTarget(null)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                Compliance justification (min 10 characters)
-              </label>
-              <textarea
-                rows={3}
-                value={unmaskReason}
-                onChange={(e) => {
-                  setUnmaskReason(e.target.value);
-                  setUnmaskErrors({});
-                }}
-                placeholder="e.g. Quarterly regulatory spot-check on approved loan #..."
-                className={fieldInputClass(
-                  Boolean(unmaskErrors.reason),
-                  "px-3 py-2"
-                )}
-              />
-              <FieldError message={unmaskErrors.reason} />
-            </div>
-
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setUnmaskTarget(null)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={unmasking}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-              >
-                {unmasking ? "Logging & unmasking..." : "Confirm & view"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Audit Log Entry Detail Inspector Modal */}
-      {inspectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-6">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-slate-400">
-                    Entry #{inspectedLog.id}
-                  </span>
-                  <StatusBadge
-                    variant={
-                      inspectedLog.action === "TAMPER_RESOLVED"
-                        ? "success"
-                        : inspectedLog.action === "TAMPER_ALERT" ||
-                            inspectedLog.action === "VIEWED_TAMPER_ALERT" ||
-                            inspectedLog.action === "ACCESS_DENIED" ||
-                            inspectedLog.action === "ACCOUNT_LOCKED"
-                          ? "danger"
-                          : "neutral"
-                    }
-                  >
-                    {inspectedLog.action}
-                  </StatusBadge>
-                </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  {new Date(inspectedLog.timestamp).toISOString()}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setInspectedLog(null)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-xs">
-              <div>
-                <span className="text-slate-400 block">Actor</span>
-                <span className="font-medium text-slate-900">
-                  {inspectedLog.actorName} ({inspectedLog.actorRole})
-                </span>
-                {inspectedLog.actorEmail && (
-                  <span className="block text-slate-500">
-                    {inspectedLog.actorEmail}
-                  </span>
-                )}
-                {inspectedLog.actorId && (
-                  <code className="block font-mono text-[11px] text-slate-400 mt-0.5 break-all">
-                    {inspectedLog.actorId}
-                  </code>
-                )}
-              </div>
-              <div>
-                <span className="text-slate-400 block">Target</span>
-                <span className="font-medium text-slate-900">
-                  {inspectedLog.targetType}
-                </span>
-                <code className="block font-mono text-[11px] text-slate-600 mt-0.5 break-all">
-                  {inspectedLog.targetId}
-                </code>
-              </div>
-            </div>
-
-            {(() => {
-              const diffRows = extractStateDiff(inspectedLog.metadataJson);
-              if (!diffRows || diffRows.length === 0) return null;
-              const isTamper =
-                inspectedLog.action === "TAMPER_ALERT" ||
-                inspectedLog.action === "VIEWED_TAMPER_ALERT";
-              return (
-                <div className="space-y-1.5">
-                  <span className="text-xs font-medium text-slate-700 block">
-                    State Comparison (Previous State → Updated State)
-                  </span>
-                  <div className="rounded-xl border border-slate-200 overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-100 bg-slate-50 text-slate-500">
-                        <tr>
-                          <th className="px-3 py-2">Field</th>
-                          <th className="px-3 py-2">Previous State</th>
-                          <th className="px-3 py-2">Updated State</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {diffRows.map((row) => (
-                          <tr
-                            key={row.key}
-                            className={
-                              row.changed
-                                ? isTamper
-                                  ? "bg-rose-50/70"
-                                  : "bg-amber-50/40"
-                                : ""
-                            }
-                          >
-                            <td className="px-3 py-2 font-mono text-slate-700">
-                              {row.key}
-                            </td>
-                            <td className="px-3 py-2 font-mono text-slate-500 break-all">
-                              {row.previous === null ? "null" : String(row.previous)}
-                            </td>
-                            <td
-                              className={`px-3 py-2 font-mono break-all ${
-                                row.changed
-                                  ? isTamper
-                                    ? "font-semibold text-rose-700"
-                                    : "font-medium text-emerald-700"
-                                  : "text-slate-600"
-                              }`}
-                            >
-                              {row.updated === null ? "null" : String(row.updated)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
                   </div>
                 </div>
               );
-            })()}
-
-            <div className="space-y-1.5">
-              <span className="text-xs font-medium text-slate-700 block">
-                Event Metadata (JSON)
+            })}
+          </div>
+        ) : tab === "logs" ? (
+          <div className="rounded-2xl border border-slate-800 bg-[#0b111c] overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#070b12] px-5 py-3.5">
+              <span className="text-sm font-medium text-slate-200">
+                Append-Only Trail ({logs.length})
               </span>
-              <pre className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-700 overflow-x-auto leading-relaxed">
-                {prettyMetadata(inspectedLog.metadataJson)}
-              </pre>
-            </div>
-
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-xs">
-              <span className="font-medium text-slate-700 block">
-                Cryptographic Chain &amp; Signature Proof
-              </span>
-              <div>
-                <span className="text-slate-400 block">
-                  Previous Entry Hash (prevLogHash):
-                </span>
-                <code className="font-mono text-slate-700 break-all">
-                  {inspectedLog.prevLogHash}
-                </code>
-              </div>
-              <div>
-                <span className="text-slate-400 block">
-                  Current Entry SHA-256 Hash (currentLogHash):
-                </span>
-                <code className="font-mono text-slate-900 break-all">
-                  {inspectedLog.currentLogHash}
-                </code>
-              </div>
-              <div>
-                <span className="text-slate-400 block">
-                  Ed25519 Signature (Base64):
-                </span>
-                <code className="font-mono text-slate-700 break-all">
-                  {inspectedLog.signature}
-                </code>
-              </div>
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setInspectedLog(null)}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 cursor-pointer"
+              <select
+                value={actionFilter}
+                onChange={(e) => handleFilterChange(e.target.value)}
+                className="rounded-xl border border-slate-800 bg-[#060a12] px-3 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none"
               >
-                Close
-              </button>
+                <option value="">All events</option>
+                <option value="TAMPER_ALERT">TAMPER_ALERT</option>
+                <option value="VIEWED_TAMPER_ALERT">VIEWED_TAMPER_ALERT</option>
+                <option value="TAMPER_RESOLVED">TAMPER_RESOLVED</option>
+                <option value="ACCESS_DENIED">ACCESS_DENIED</option>
+                <option value="LOAN_APPROVED">LOAN_APPROVED</option>
+                <option value="LOAN_REJECTED">LOAN_REJECTED</option>
+                <option value="PII_LIST_ACCESSED">PII_LIST_ACCESSED</option>
+                <option value="AUDITOR_PII_UNMASKED">
+                  AUDITOR_PII_UNMASKED
+                </option>
+                <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+                <option value="LOGIN_FAILED">LOGIN_FAILED</option>
+                <option value="ACCOUNT_LOCKED">ACCOUNT_LOCKED</option>
+              </select>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-800 bg-[#070b12] text-xs font-medium uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-4 py-3">#</th>
+                    <th className="px-4 py-3">Time</th>
+                    <th className="px-4 py-3">Actor</th>
+                    <th className="px-4 py-3">Action</th>
+                    <th className="px-4 py-3">Target</th>
+                    <th className="px-4 py-3">Hash</th>
+                    <th className="px-4 py-3 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70 text-xs">
+                  {logs.map((entry) => {
+                    const isAlert =
+                      entry.action === "TAMPER_ALERT" ||
+                      entry.action === "VIEWED_TAMPER_ALERT" ||
+                      entry.action === "ACCESS_DENIED" ||
+                      entry.action === "ACCOUNT_LOCKED";
+                    return (
+                      <tr key={entry.id} className="hover:bg-sky-500/[0.03]">
+                        <td className="px-4 py-3 font-mono text-sky-400/80">
+                          {entry.id}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap text-slate-400">
+                          {new Date(entry.timestamp).toLocaleString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="font-medium text-slate-200">
+                            {entry.actorName}
+                          </span>
+                          <span className="ml-1.5 text-slate-500">
+                            {entry.actorRole}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusBadge
+                            variant={
+                              entry.action === "TAMPER_RESOLVED"
+                                ? "success"
+                                : isAlert
+                                  ? "danger"
+                                  : "neutral"
+                            }
+                          >
+                            {entry.action}
+                          </StatusBadge>
+                        </td>
+                        <td className="px-4 py-3 text-slate-400 max-w-44 truncate">
+                          {entry.targetType} · {entry.targetId.slice(0, 12)}
+                        </td>
+                        <td
+                          className="px-4 py-3 font-mono text-slate-500"
+                          title={entry.currentLogHash}
+                        >
+                          {entry.currentLogHash.slice(0, 10)}…
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setInspectedLog(entry)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#060a12] px-2.5 py-1 text-xs font-medium text-sky-300 hover:border-sky-400/40 cursor-pointer"
+                          >
+                            <Eye className="h-3 w-3" />
+                            <span>Inspect</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="rounded-2xl border border-slate-800 bg-[#0b111c] overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-800 bg-[#070b12] text-xs font-medium uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th className="px-5 py-3.5">Customer</th>
+                  <th className="px-5 py-3.5">CNIC</th>
+                  <th className="px-5 py-3.5">Monthly income</th>
+                  <th className="px-5 py-3.5">Bank account</th>
+                  <th className="px-5 py-3.5 text-right">Access</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/70">
+                {customers.map((c) => (
+                  <tr key={c.id} className="hover:bg-sky-500/[0.03]">
+                    <td className="px-5 py-3.5">
+                      <p className="font-medium text-slate-100">{c.fullName}</p>
+                      <p className="text-xs text-slate-500">{c.email}</p>
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-sky-200">
+                      {c.cnic}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-300">
+                      {c.masked ? c.monthlyIncome : formatPkr(c.monthlyIncome)}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-slate-400">
+                      {c.bankAccount}
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      {c.masked ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUnmaskTarget(c);
+                            setUnmaskReason("");
+                            setUnmaskErrors({});
+                          }}
+                          className="inline-flex items-center gap-1 rounded-xl border border-sky-500/30 bg-sky-400/10 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-400/20 cursor-pointer"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>Unmask</span>
+                        </button>
+                      ) : (
+                        <StatusBadge variant="info">Logged view</StatusBadge>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {/* Loan Decision Verification Proof Modal */}
-      {activeLoanProof && (
-        <VerificationProofModal
-          proof={activeLoanProof}
-          onClose={() => setActiveLoanProof(null)}
-        />
-      )}
-
-      {/* Full Audit Chain Verification Proof Modal */}
-      {showChainProof && chainResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-6">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                    chainResult.valid
-                      ? "bg-emerald-50 text-emerald-600"
-                      : "bg-rose-50 text-rose-600"
-                  }`}
+        {unmaskTarget && (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+            <form
+              onSubmit={handleUnmaskSubmit}
+              noValidate
+              className="w-full max-w-md rounded-2xl border border-sky-500/25 bg-[#0a101a] p-6 shadow-[0_0_50px_rgba(56,189,248,0.12)] space-y-4"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-100">
+                    Audited PII Inspection
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    Viewing full details for{" "}
+                    <span className="text-sky-300">
+                      {unmaskTarget.fullName}
+                    </span>{" "}
+                    will be permanently logged in the audit chain.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setUnmaskTarget(null)}
+                  className="rounded-lg border border-slate-800 bg-[#060a12] p-1 text-slate-400 hover:text-sky-300 cursor-pointer"
                 >
-                  {chainResult.valid ? (
-                    <ShieldCheck className="h-5 w-5" />
-                  ) : (
-                    <ShieldAlert className="h-5 w-5" />
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Compliance justification (min 10 characters)
+                </label>
+                <textarea
+                  rows={3}
+                  value={unmaskReason}
+                  onChange={(e) => {
+                    setUnmaskReason(e.target.value);
+                    setUnmaskErrors({});
+                  }}
+                  placeholder="e.g. Quarterly regulatory spot-check on approved loan #..."
+                  className={fieldInputClass(
+                    Boolean(unmaskErrors.reason),
+                    "px-3.5 py-2.5"
+                  )}
+                />
+                <FieldError message={unmaskErrors.reason} />
+              </div>
+
+              <div className="flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setUnmaskTarget(null)}
+                  className="rounded-xl border border-slate-800 bg-[#060a12] px-4 py-2 text-xs font-medium text-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={unmasking}
+                  className="rounded-xl bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300 disabled:opacity-50 cursor-pointer"
+                >
+                  {unmasking ? "Logging & unmasking..." : "Confirm & view"}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Audit Log Entry Detail Inspector Modal */}
+        {inspectedLog && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4 py-6">
+            <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-sky-500/25 bg-[#0a101a] p-6 shadow-[0_0_50px_rgba(56,189,248,0.12)] space-y-5">
+              <div className="flex items-start justify-between gap-3 border-b border-slate-800/80 pb-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs text-sky-400">
+                      Entry #{inspectedLog.id}
+                    </span>
+                    <StatusBadge
+                      variant={
+                        inspectedLog.action === "TAMPER_RESOLVED"
+                          ? "success"
+                          : inspectedLog.action === "TAMPER_ALERT" ||
+                              inspectedLog.action === "VIEWED_TAMPER_ALERT" ||
+                              inspectedLog.action === "ACCESS_DENIED" ||
+                              inspectedLog.action === "ACCOUNT_LOCKED"
+                            ? "danger"
+                            : "neutral"
+                      }
+                    >
+                      {inspectedLog.action}
+                    </StatusBadge>
+                  </div>
+                  <p className="mt-1 text-xs font-mono text-slate-500">
+                    {new Date(inspectedLog.timestamp).toISOString()}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectedLog(null)}
+                  className="rounded-lg border border-slate-800 bg-[#060a12] p-1.5 text-slate-400 hover:border-sky-400/40 hover:text-sky-300 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-[#060a12] p-4 text-xs">
+                <div>
+                  <span className="text-slate-500 block">Actor</span>
+                  <span className="font-medium text-slate-100">
+                    {inspectedLog.actorName} ({inspectedLog.actorRole})
+                  </span>
+                  {inspectedLog.actorEmail && (
+                    <span className="block text-slate-400">
+                      {inspectedLog.actorEmail}
+                    </span>
+                  )}
+                  {inspectedLog.actorId && (
+                    <code className="block font-mono text-[11px] text-slate-500 mt-0.5 break-all">
+                      {inspectedLog.actorId}
+                    </code>
                   )}
                 </div>
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold text-slate-900">
-                      {chainResult.valid
-                        ? "Audit Hash Chain Verified"
-                        : "Audit Chain Tampering Detected"}
-                    </h2>
-                    <StatusBadge
-                      variant={chainResult.valid ? "success" : "danger"}
-                    >
-                      {chainResult.totalChecked} entries checked
-                    </StatusBadge>
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Walked rows 1 → {chainResult.totalChecked} in{" "}
-                    {chainResult.durationMs} ms · Ed25519 Key{" "}
-                    <code className="font-mono">
-                      {chainResult.publicKeyFingerprint}
-                    </code>
-                  </p>
+                  <span className="text-slate-500 block">Target</span>
+                  <span className="font-medium text-sky-300">
+                    {inspectedLog.targetType}
+                  </span>
+                  <code className="block font-mono text-[11px] text-slate-400 mt-0.5 break-all">
+                    {inspectedLog.targetId}
+                  </code>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowChainProof(false)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            {!chainResult.valid && chainResult.reason && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
-                Failure at Entry #{chainResult.brokenAtId}: {chainResult.reason}
-              </div>
-            )}
+              {(() => {
+                const diffRows = extractStateDiff(inspectedLog.metadataJson);
+                if (!diffRows || diffRows.length === 0) return null;
+                const isTamper =
+                  inspectedLog.action === "TAMPER_ALERT" ||
+                  inspectedLog.action === "VIEWED_TAMPER_ALERT";
+                return (
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-medium text-sky-200 block">
+                      State Comparison (Previous State → Updated State)
+                    </span>
+                    <div className="rounded-xl border border-slate-800 overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="border-b border-slate-800 bg-[#070b12] text-slate-400">
+                          <tr>
+                            <th className="px-3 py-2">Field</th>
+                            <th className="px-3 py-2">Previous State</th>
+                            <th className="px-3 py-2">Updated State</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/70">
+                          {diffRows.map((row) => (
+                            <tr
+                              key={row.key}
+                              className={
+                                row.changed
+                                  ? isTamper
+                                    ? "bg-rose-950/30"
+                                    : "bg-amber-950/20"
+                                  : ""
+                              }
+                            >
+                              <td className="px-3 py-2 font-mono text-slate-300">
+                                {row.key}
+                              </td>
+                              <td className="px-3 py-2 font-mono text-slate-400 break-all">
+                                {row.previous === null
+                                  ? "null"
+                                  : String(row.previous)}
+                              </td>
+                              <td
+                                className={`px-3 py-2 font-mono break-all ${
+                                  row.changed
+                                    ? isTamper
+                                      ? "font-semibold text-rose-300"
+                                      : "font-medium text-emerald-300"
+                                    : "text-slate-400"
+                                }`}
+                              >
+                                {row.updated === null
+                                  ? "null"
+                                  : String(row.updated)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-xs">
-              <div>
-                <span className="text-slate-400 block">Genesis Anchor</span>
-                <code className="font-mono text-slate-800">
-                  {chainResult.genesisPrevHash ?? "EMPTY"}
-                </code>
-              </div>
-              <div>
-                <span className="text-slate-400 block">
-                  Latest Head (Entry #{chainResult.headId ?? "—"})
+              <div className="space-y-1.5">
+                <span className="text-xs font-medium text-sky-200 block">
+                  Event Metadata (JSON)
                 </span>
-                <code className="font-mono text-slate-800 break-all">
-                  {chainResult.headHash
-                    ? `${chainResult.headHash.slice(0, 24)}…`
-                    : "EMPTY"}
-                </code>
+                <pre className="rounded-xl border border-slate-800 bg-[#05080f] p-3.5 text-xs font-mono text-sky-100/90 overflow-x-auto leading-relaxed">
+                  {prettyMetadata(inspectedLog.metadataJson)}
+                </pre>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-slate-700">
-                  Row-by-Row Link &amp; Signature Checks
+              <div className="space-y-2.5 rounded-xl border border-slate-800 bg-[#060a12] p-4 text-xs">
+                <span className="font-medium text-sky-200 block">
+                  Cryptographic Chain &amp; Signature Proof
                 </span>
-                {chainResult.totalChecked > chainResult.chainSteps.length && (
-                  <span className="text-slate-400">
-                    Showing genesis + latest {chainResult.chainSteps.length - 1}{" "}
-                    of {chainResult.totalChecked} rows
+                <div>
+                  <span className="text-slate-500 block">
+                    Previous Entry Hash (prevLogHash):
                   </span>
-                )}
+                  <code className="font-mono text-slate-300 break-all">
+                    {inspectedLog.prevLogHash}
+                  </code>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">
+                    Current Entry SHA-256 Hash (currentLogHash):
+                  </span>
+                  <code className="font-mono text-sky-300 break-all">
+                    {inspectedLog.currentLogHash}
+                  </code>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">
+                    Ed25519 Signature (Base64):
+                  </span>
+                  <code className="font-mono text-slate-300 break-all">
+                    {inspectedLog.signature}
+                  </code>
+                </div>
               </div>
-              <div className="rounded-xl border border-slate-200 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-100 bg-slate-50 text-slate-500">
-                    <tr>
-                      <th className="px-3 py-2">#</th>
-                      <th className="px-3 py-2">Action</th>
-                      <th className="px-3 py-2">Prev → Current Hash</th>
-                      <th className="px-3 py-2">SHA-256</th>
-                      <th className="px-3 py-2">Ed25519</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {chainResult.chainSteps.map((step) => (
-                      <tr key={step.id}>
-                        <td className="px-3 py-2 font-mono text-slate-500">
-                          {step.id}
-                        </td>
-                        <td className="px-3 py-2 font-medium text-slate-800">
-                          {step.action}
-                        </td>
-                        <td className="px-3 py-2 font-mono text-slate-500 whitespace-nowrap">
-                          {step.prevHash === "GENESIS"
-                            ? "GENESIS"
-                            : step.prevHash.slice(0, 6)}{" "}
-                          → {step.currentHash.slice(0, 8)}
-                        </td>
-                        <td className="px-3 py-2">
-                          <StatusBadge
-                            variant={
-                              step.prevLinkValid && step.hashMatch
-                                ? "success"
-                                : "danger"
-                            }
-                          >
-                            {step.prevLinkValid && step.hashMatch
-                              ? "Match"
-                              : "Broken"}
-                          </StatusBadge>
-                        </td>
-                        <td className="px-3 py-2">
-                          <StatusBadge
-                            variant={step.signatureValid ? "success" : "danger"}
-                          >
-                            {step.signatureValid ? "Valid" : "Invalid"}
-                          </StatusBadge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
 
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowChainProof(false)}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 cursor-pointer"
-              >
-                Close
-              </button>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setInspectedLog(null)}
+                  className="rounded-xl bg-sky-400 px-5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300 cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+
+        {/* Loan Decision Verification Proof Modal */}
+        {activeLoanProof && (
+          <VerificationProofModal
+            proof={activeLoanProof}
+            onClose={() => setActiveLoanProof(null)}
+          />
+        )}
+
+        {/* Full Audit Chain Verification Proof Modal */}
+        {showChainProof && chainResult && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4 py-6">
+            <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-sky-500/25 bg-[#0a101a] p-6 shadow-[0_0_50px_rgba(56,189,248,0.12)] space-y-5">
+              <div className="flex items-start justify-between gap-3 border-b border-slate-800/80 pb-4">
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                      chainResult.valid
+                        ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300"
+                        : "border-rose-400/35 bg-rose-500/10 text-rose-300"
+                    }`}
+                  >
+                    {chainResult.valid ? (
+                      <ShieldCheck className="h-5 w-5" />
+                    ) : (
+                      <ShieldAlert className="h-5 w-5" />
+                    )}
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-base font-semibold text-slate-100">
+                        {chainResult.valid
+                          ? "Audit Hash Chain Verified"
+                          : "Audit Chain Tampering Detected"}
+                      </h2>
+                      <StatusBadge
+                        variant={chainResult.valid ? "success" : "danger"}
+                      >
+                        {chainResult.totalChecked} entries checked
+                      </StatusBadge>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Walked rows 1 → {chainResult.totalChecked} in{" "}
+                      {chainResult.durationMs} ms · Ed25519 Key{" "}
+                      <code className="font-mono text-sky-300">
+                        {chainResult.publicKeyFingerprint}
+                      </code>
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowChainProof(false)}
+                  className="rounded-lg border border-slate-800 bg-[#060a12] p-1.5 text-slate-400 hover:border-sky-400/40 hover:text-sky-300 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {!chainResult.valid && chainResult.reason && (
+                <div className="rounded-xl border border-rose-500/35 bg-rose-950/30 px-4 py-3 text-xs font-medium text-rose-300">
+                  Failure at Entry #{chainResult.brokenAtId}:{" "}
+                  {chainResult.reason}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-[#060a12] p-4 text-xs">
+                <div>
+                  <span className="text-slate-500 block">Genesis Anchor</span>
+                  <code className="font-mono text-sky-300">
+                    {chainResult.genesisPrevHash ?? "EMPTY"}
+                  </code>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">
+                    Latest Head (Entry #{chainResult.headId ?? "—"})
+                  </span>
+                  <code className="font-mono text-slate-200 break-all">
+                    {chainResult.headHash
+                      ? `${chainResult.headHash.slice(0, 24)}…`
+                      : "EMPTY"}
+                  </code>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-sky-200">
+                    Row-by-Row Link &amp; Signature Checks
+                  </span>
+                  {chainResult.totalChecked > chainResult.chainSteps.length && (
+                    <span className="text-slate-500">
+                      Showing genesis + latest{" "}
+                      {chainResult.chainSteps.length - 1} of{" "}
+                      {chainResult.totalChecked} rows
+                    </span>
+                  )}
+                </div>
+                <div className="rounded-xl border border-slate-800 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-800 bg-[#070b12] text-slate-400">
+                      <tr>
+                        <th className="px-3 py-2">#</th>
+                        <th className="px-3 py-2">Action</th>
+                        <th className="px-3 py-2">Prev → Current Hash</th>
+                        <th className="px-3 py-2">SHA-256</th>
+                        <th className="px-3 py-2">Ed25519</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {chainResult.chainSteps.map((step) => (
+                        <tr key={step.id}>
+                          <td className="px-3 py-2 font-mono text-sky-400/80">
+                            {step.id}
+                          </td>
+                          <td className="px-3 py-2 font-medium text-slate-200">
+                            {step.action}
+                          </td>
+                          <td className="px-3 py-2 font-mono text-slate-400 whitespace-nowrap">
+                            {step.prevHash === "GENESIS"
+                              ? "GENESIS"
+                              : step.prevHash.slice(0, 6)}{" "}
+                            → {step.currentHash.slice(0, 8)}
+                          </td>
+                          <td className="px-3 py-2">
+                            <StatusBadge
+                              variant={
+                                step.prevLinkValid && step.hashMatch
+                                  ? "success"
+                                  : "danger"
+                              }
+                            >
+                              {step.prevLinkValid && step.hashMatch
+                                ? "Match"
+                                : "Broken"}
+                            </StatusBadge>
+                          </td>
+                          <td className="px-3 py-2">
+                            <StatusBadge
+                              variant={
+                                step.signatureValid ? "success" : "danger"
+                              }
+                            >
+                              {step.signatureValid ? "Valid" : "Invalid"}
+                            </StatusBadge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowChainProof(false)}
+                  className="rounded-xl bg-sky-400 px-5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300 cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </PortalShell>
   );
 }

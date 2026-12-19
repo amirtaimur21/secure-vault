@@ -115,42 +115,47 @@ export function MfaClient({
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white">
+    <div className="relative min-h-screen flex flex-col items-center justify-center bg-[#05070b] px-4 py-10 overflow-hidden">
+      <div
+        className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 h-96 w-96 rounded-full bg-sky-400/10 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 w-full max-w-md space-y-6">
+        <div className="text-center space-y-2">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400/35 bg-sky-400/10 text-sky-300 shadow-[0_0_24px_rgba(56,189,248,0.2)]">
             <Smartphone className="h-5 w-5" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
             {alreadyConfigured
               ? "Two-step verification"
               : "Set up authenticator app"}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="text-xs font-medium uppercase tracking-widest text-sky-400">
             {userName} · {roleLabel}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs">
+        <div className="rounded-2xl border border-sky-500/20 bg-[#0b111c] p-6 sm:p-7 shadow-[0_0_45px_rgba(0,0,0,0.75)]">
           {error && (
-            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+            <div className="mb-4 rounded-xl border border-rose-500/35 bg-rose-950/30 px-3.5 py-2.5 text-xs font-medium text-rose-300">
               {error}
             </div>
           )}
 
           {!alreadyConfigured && (
             <div className="mb-6 text-center">
-              <p className="text-sm text-slate-600 mb-4">
+              <p className="text-xs leading-relaxed text-slate-400 mb-4">
                 Scan this QR code with Google Authenticator, Aegis, or Authy,
                 then enter the 6-digit code below.
               </p>
 
               {setupLoading ? (
-                <div className="mx-auto flex h-52 w-52 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-400">
+                <div className="mx-auto flex h-52 w-52 items-center justify-center rounded-xl border border-slate-800 bg-[#060a12] text-xs text-slate-500">
                   Generating QR code...
                 </div>
               ) : qrCodeDataUrl ? (
-                <div className="inline-block rounded-xl border border-slate-200 bg-white p-3">
+                <div className="inline-block rounded-2xl border-2 border-sky-400/40 bg-white p-3 shadow-[0_0_25px_rgba(56,189,248,0.16)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={qrCodeDataUrl}
@@ -161,11 +166,11 @@ export function MfaClient({
               ) : null}
 
               {manualKey && (
-                <div className="mt-3">
+                <div className="mt-4">
                   <button
                     type="button"
                     onClick={() => setShowManualKey((v) => !v)}
-                    className="text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-800 cursor-pointer"
+                    className="text-xs font-medium text-sky-400 hover:text-sky-300 underline underline-offset-4 cursor-pointer"
                   >
                     {showManualKey
                       ? "Hide setup key"
@@ -173,18 +178,18 @@ export function MfaClient({
                   </button>
 
                   {showManualKey && (
-                    <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                      <code className="text-xs font-mono text-slate-800 break-all">
+                    <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#060a12] px-3 py-2.5">
+                      <code className="text-xs font-mono text-sky-200 break-all">
                         {manualKey}
                       </code>
                       <button
                         type="button"
                         onClick={handleCopyKey}
-                        className="shrink-0 rounded-md p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900 cursor-pointer"
+                        className="shrink-0 rounded-lg border border-slate-800 bg-[#0b111c] p-1.5 text-slate-400 hover:border-sky-400/40 hover:text-sky-300 cursor-pointer"
                         title="Copy setup key"
                       >
                         {copied ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
                         )}
@@ -197,9 +202,9 @@ export function MfaClient({
           )}
 
           {alreadyConfigured && (
-            <p className="mb-4 text-sm text-slate-600 text-center">
-              Enter the 6-digit code from your authenticator app to start your
-              8-hour shift session.
+            <p className="mb-5 text-xs leading-relaxed text-slate-400 text-center">
+              Enter the 6-digit code from your authenticator app to authorize
+              your 8-hour shift session.
             </p>
           )}
 
@@ -207,7 +212,7 @@ export function MfaClient({
             <div>
               <label
                 htmlFor="totp-code"
-                className="block text-xs font-medium text-slate-700 mb-1.5"
+                className="block text-xs font-medium text-slate-300 mb-1.5"
               >
                 6-digit verification code
               </label>
@@ -225,7 +230,7 @@ export function MfaClient({
                 placeholder="000000"
                 className={fieldInputClass(
                   Boolean(fieldErrors.code),
-                  "px-4 py-2.5 text-center font-mono text-lg tracking-[0.35em] placeholder:text-slate-300"
+                  "px-4 py-3 text-center font-mono text-xl tracking-[0.4em] text-sky-300 placeholder:text-slate-700"
                 )}
               />
               <FieldError message={fieldErrors.code} />
@@ -234,18 +239,18 @@ export function MfaClient({
             <button
               type="submit"
               disabled={verifying}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-300 disabled:opacity-50 cursor-pointer shadow-[0_0_20px_rgba(56,189,248,0.22)]"
             >
               <ShieldCheck className="h-4 w-4" />
               <span>{verifying ? "Verifying..." : "Verify & continue"}</span>
             </button>
           </form>
 
-          <div className="mt-5 border-t border-slate-100 pt-4 text-center">
+          <div className="mt-5 border-t border-slate-800/80 pt-4 text-center">
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-sky-300 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign out and use another account</span>

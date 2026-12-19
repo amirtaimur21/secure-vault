@@ -12,18 +12,18 @@ async function UnauthorizedContent() {
   const roleLabel = isAuthed ? ROLE_LABELS[inspection.user.role] : null;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 text-rose-600">
-          <ShieldAlert className="h-5 w-5" />
+    <div className="min-h-screen flex items-center justify-center bg-[#05070b] px-4">
+      <div className="w-full max-w-md rounded-2xl border border-rose-500/25 bg-[#0b111c] p-8 text-center shadow-[0_0_40px_rgba(0,0,0,0.65)]">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
+          <ShieldAlert className="h-6 w-6" />
         </div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-rose-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-400">
           403 · Access Restricted
         </p>
-        <h1 className="mt-1.5 text-xl font-semibold text-slate-900">
+        <h1 className="mt-2 text-xl font-semibold text-slate-100">
           You don&apos;t have access to this portal
         </h1>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-slate-400">
           {roleLabel
             ? `Your account is signed in as ${roleLabel}. This attempt has been recorded in the audit log.`
             : "You do not have permission to view this page."}
@@ -31,7 +31,7 @@ async function UnauthorizedContent() {
         <div className="mt-6">
           <Link
             href={backHref}
-            className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
+            className="inline-flex items-center justify-center rounded-xl bg-sky-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-300"
           >
             {isAuthed ? "Return to my portal" : "Go to sign in"}
           </Link>

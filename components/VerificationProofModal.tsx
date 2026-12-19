@@ -39,15 +39,15 @@ export function VerificationProofModal({
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-6">
-      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-5">
-        <div className="flex items-start justify-between gap-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4 py-6">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-sky-500/25 bg-[#0a101a] p-6 shadow-[0_0_50px_rgba(56,189,248,0.12)] space-y-5">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-800/80 pb-4">
           <div className="flex items-start gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
                 proof.valid
-                  ? "bg-emerald-50 text-emerald-600"
-                  : "bg-rose-50 text-rose-600"
+                  ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300"
+                  : "border-rose-400/35 bg-rose-500/10 text-rose-300"
               }`}
             >
               {proof.valid ? (
@@ -58,7 +58,7 @@ export function VerificationProofModal({
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-slate-100">
                   {proof.valid
                     ? "Ed25519 Signature Verified"
                     : "Tampering Detected"}
@@ -67,7 +67,7 @@ export function VerificationProofModal({
                   {proof.valid ? "Authentic" : "Integrity Failed"}
                 </StatusBadge>
               </div>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-400">
                 {proof.customerName ? `${proof.customerName} · ` : ""}
                 {proof.durationMs !== undefined
                   ? `Verified live in ${proof.durationMs} ms`
@@ -79,7 +79,7 @@ export function VerificationProofModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="rounded-lg border border-slate-800 bg-[#060a12] p-1.5 text-slate-400 hover:border-sky-400/40 hover:text-sky-300 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -87,34 +87,34 @@ export function VerificationProofModal({
 
         {/* Tampering Diff: Original Signed State vs Current Database State */}
         {!proof.valid && proof.changedFields && proof.changedFields.length > 0 && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 space-y-2.5">
+          <div className="rounded-xl border border-rose-500/35 bg-rose-950/25 p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-rose-900">
+              <span className="text-xs font-semibold text-rose-300">
                 Detected Field Tampering (Signed Snapshot → Current DB)
               </span>
               <StatusBadge variant="danger">
                 {proof.changedFields.length} field(s) altered
               </StatusBadge>
             </div>
-            <div className="rounded-lg border border-rose-200 bg-white overflow-x-auto">
+            <div className="rounded-xl border border-rose-500/25 bg-[#060910] overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-rose-100 bg-rose-50/50 text-rose-700">
+                <thead className="border-b border-rose-500/20 bg-rose-950/30 text-rose-300">
                   <tr>
                     <th className="px-3 py-2">Field</th>
                     <th className="px-3 py-2">Previous (Signed)</th>
                     <th className="px-3 py-2">Updated (Current DB)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-rose-100">
+                <tbody className="divide-y divide-rose-500/15">
                   {proof.changedFields.map((diff) => (
                     <tr key={diff.field}>
-                      <td className="px-3 py-2 font-mono font-medium text-slate-800">
+                      <td className="px-3 py-2 font-mono font-medium text-slate-200">
                         {diff.field}
                       </td>
-                      <td className="px-3 py-2 font-mono text-emerald-700">
+                      <td className="px-3 py-2 font-mono text-emerald-300">
                         {String(diff.previous ?? "—")}
                       </td>
-                      <td className="px-3 py-2 font-mono font-semibold text-rose-700">
+                      <td className="px-3 py-2 font-mono font-semibold text-rose-300">
                         {String(diff.current ?? "—")}
                       </td>
                     </tr>
@@ -129,12 +129,12 @@ export function VerificationProofModal({
         {proof.canonicalPayload && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-700">
+              <span className="font-medium text-sky-200">
                 1. Canonical Payload (reconstructed from live PostgreSQL row)
               </span>
-              <span className="text-slate-400">Sorted JSON</span>
+              <span className="text-slate-500 font-mono">Sorted JSON</span>
             </div>
-            <pre className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-700 overflow-x-auto leading-relaxed">
+            <pre className="rounded-xl border border-slate-800 bg-[#05080f] p-3.5 text-xs font-mono text-sky-100/90 overflow-x-auto leading-relaxed">
               {JSON.stringify(proof.canonicalPayload, null, 2)}
             </pre>
           </div>
@@ -142,9 +142,9 @@ export function VerificationProofModal({
 
         {/* Step 2: SHA-256 Digest Comparison */}
         {proof.recomputedHash && (
-          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="space-y-2.5 rounded-xl border border-slate-800 bg-[#060a12] p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-700">
+              <span className="text-xs font-medium text-sky-200">
                 2. SHA-256 Payload Digest Check
               </span>
               <StatusBadge variant={proof.hashMatch ? "success" : "danger"}>
@@ -159,24 +159,24 @@ export function VerificationProofModal({
               </StatusBadge>
             </div>
 
-            <div className="space-y-1.5 text-xs">
+            <div className="space-y-2 text-xs">
               <div>
-                <span className="text-slate-400 block">
+                <span className="text-slate-500 block">
                   Stored Hash (recorded when signed):
                 </span>
-                <code className="font-mono text-slate-800 break-all">
+                <code className="font-mono text-slate-300 break-all">
                   {proof.storedHash ?? "MISSING"}
                 </code>
               </div>
               <div>
-                <span className="text-slate-400 block">
+                <span className="text-slate-500 block">
                   Recomputed Hash (from current DB row):
                 </span>
                 <code
                   className={`font-mono break-all ${
                     proof.hashMatch
-                      ? "text-emerald-700"
-                      : "text-rose-700 font-semibold"
+                      ? "text-emerald-300"
+                      : "text-rose-300 font-semibold"
                   }`}
                 >
                   {proof.recomputedHash}
@@ -187,9 +187,9 @@ export function VerificationProofModal({
         )}
 
         {/* Step 3: Ed25519 Asymmetric Signature Verification */}
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <div className="space-y-2.5 rounded-xl border border-slate-800 bg-[#060a12] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-700">
+            <span className="text-xs font-medium text-sky-200">
               3. Ed25519 Asymmetric Signature
             </span>
             <StatusBadge variant={proof.signatureValid ? "success" : "danger"}>
@@ -197,33 +197,33 @@ export function VerificationProofModal({
             </StatusBadge>
           </div>
 
-          <div className="space-y-1.5 text-xs">
+          <div className="space-y-2 text-xs">
             {proof.publicKeyFingerprint && (
               <div>
-                <span className="text-slate-400">
+                <span className="text-slate-500">
                   Server Public Key Fingerprint:{" "}
                 </span>
-                <code className="font-mono text-slate-800">
+                <code className="font-mono text-sky-300">
                   {proof.publicKeyFingerprint}
                 </code>
               </div>
             )}
             <div>
-              <span className="text-slate-400 block">
+              <span className="text-slate-500 block">
                 Stored Ed25519 Signature (Base64):
               </span>
-              <code className="font-mono text-slate-700 break-all">
+              <code className="font-mono text-slate-300 break-all">
                 {proof.signatureBase64 ?? "MISSING"}
               </code>
             </div>
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end pt-1">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 cursor-pointer"
+            className="rounded-xl bg-sky-400 px-5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-300 cursor-pointer"
           >
             Close
           </button>

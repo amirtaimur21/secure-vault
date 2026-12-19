@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Eye, ShieldAlert, ShieldCheck, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  FileText,
+  ShieldAlert,
+  ShieldCheck,
+  Users,
+  X,
+} from "lucide-react";
+import { PortalShell, type PortalNavItem } from "@/components/PortalShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FieldError, fieldInputClass } from "@/components/FieldError";
 import {
@@ -51,7 +60,15 @@ function formatPkr(value: number | string) {
   return Number.isNaN(num) ? String(value) : `PKR ${num.toLocaleString("en-PK")}`;
 }
 
-export function OfficerPortal() {
+export function OfficerPortal({
+  userName,
+  userEmail,
+  roleLabel,
+}: {
+  userName: string;
+  userEmail: string;
+  roleLabel: string;
+}) {
   const [tab, setTab] = useState<Tab>("loans");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [loans, setLoans] = useState<OfficerLoan[]>([]);
@@ -203,337 +220,349 @@ export function OfficerPortal() {
     return true;
   });
 
+  const navItems: PortalNavItem[] = [
+    {
+      id: "loans",
+      label: "Loan Queue",
+      icon: <FileText className="h-4 w-4" />,
+      badge: pendingCount,
+    },
+    {
+      id: "customers",
+      label: "Customer Records",
+      icon: <Users className="h-4 w-4" />,
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Loan Operations
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Review applications and issue digitally signed lending decisions.
-          </p>
-        </div>
-
-        <div className="inline-flex rounded-lg bg-slate-200/70 p-1 text-sm self-start">
-          <button
-            type="button"
-            onClick={() => handleTabChange("loans")}
-            className={`rounded-md px-3.5 py-1.5 font-medium transition cursor-pointer ${
-              tab === "loans"
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Loan Queue
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTabChange("customers")}
-            className={`rounded-md px-3.5 py-1.5 font-medium transition cursor-pointer ${
-              tab === "customers"
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Customer Records
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Pending review</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900">
-            {pendingCount}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Approved loans</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900">
-            {approvedCount}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Total applications</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900">
-            {loans.length}
-          </p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
-
-      {toast && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-          <span>{toast}</span>
-        </div>
-      )}
-
-      {tab === "loans" ? (
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-            <span className="text-sm font-medium text-slate-800">
-              Applications
-            </span>
-            <div className="flex gap-1 text-xs">
-              {(["ALL", "PENDING", "DECIDED"] as Filter[]).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
-                    filter === f
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-500 hover:bg-slate-100"
-                  }`}
-                >
-                  {f === "ALL" ? "All" : f === "PENDING" ? "Pending" : "Decided"}
-                </button>
-              ))}
-            </div>
+    <PortalShell
+      userName={userName}
+      userEmail={userEmail}
+      roleLabel={roleLabel}
+      pageTitle="Loan Operations"
+      pageSubtitle="Review customer applications and issue Ed25519-signed lending decisions."
+      navItems={navItems}
+      activeNav={tab}
+      onNavChange={(id) => handleTabChange(id as Tab)}
+    >
+      <div className="space-y-6">
+        {/* KPI Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="rounded-2xl border border-slate-800 border-l-2 border-l-sky-400 bg-[#0b111c] p-5">
+            <p className="text-xs font-medium text-slate-400">Pending review</p>
+            <p className="mt-1.5 text-2xl font-semibold text-sky-300">
+              {pendingCount}
+            </p>
           </div>
+          <div className="rounded-2xl border border-slate-800 border-l-2 border-l-emerald-400 bg-[#0b111c] p-5">
+            <p className="text-xs font-medium text-slate-400">Approved loans</p>
+            <p className="mt-1.5 text-2xl font-semibold text-emerald-300">
+              {approvedCount}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 border-l-2 border-l-slate-500 bg-[#0b111c] p-5">
+            <p className="text-xs font-medium text-slate-400">
+              Total applications
+            </p>
+            <p className="mt-1.5 text-2xl font-semibold text-slate-100">
+              {loans.length}
+            </p>
+          </div>
+        </div>
 
-          {loading ? (
-            <div className="p-8 text-center text-sm text-slate-400">
-              Loading loan queue...
-            </div>
-          ) : visibleLoans.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-400">
-              No loan applications match this filter.
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {visibleLoans.map((loan) => {
-                const verifyInfo = verifyMap[loan.id];
-                const isTampered =
-                  verifyInfo?.valid === false ||
-                  loan.signatureStatus === "TAMPERED";
+        {error && (
+          <div className="rounded-xl border border-rose-500/35 bg-rose-950/30 px-4 py-3 text-sm text-rose-300">
+            {error}
+          </div>
+        )}
 
-                return (
-                  <div
-                    key={loan.id}
-                    className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
+        {toast && (
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{toast}</span>
+          </div>
+        )}
+
+        {tab === "loans" ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-sm font-medium text-slate-200">
+                Applications ({visibleLoans.length})
+              </span>
+              <div className="inline-flex rounded-xl border border-slate-800 bg-[#080d16] p-1 text-xs">
+                {(["ALL", "PENDING", "DECIDED"] as Filter[]).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setFilter(f)}
+                    className={`rounded-lg px-3 py-1.5 font-medium transition cursor-pointer ${
+                      filter === f
+                        ? "bg-sky-400 text-slate-950 font-semibold"
+                        : "text-slate-400 hover:text-slate-100"
+                    }`}
                   >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-slate-900">
-                          {loan.customerName}
-                        </span>
-                        <span className="text-xs text-slate-400">
-                          CNIC ****-{loan.cnicLast4}
-                        </span>
-                        <StatusBadge
-                          variant={
-                            loan.status === "APPROVED"
-                              ? "success"
-                              : loan.status === "REJECTED"
-                                ? "danger"
-                                : "warning"
-                          }
-                        >
-                          {loan.status === "APPROVED"
-                            ? "Approved"
-                            : loan.status === "REJECTED"
-                              ? "Rejected"
-                              : "Pending"}
-                        </StatusBadge>
-                        {isTampered && (
-                          <StatusBadge variant="danger">
-                            <ShieldAlert className="h-3 w-3" />
-                            Tampering detected
-                          </StatusBadge>
+                    {f === "ALL" ? "All" : f === "PENDING" ? "Pending" : "Decided"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="rounded-2xl border border-slate-800 bg-[#0b111c] p-10 text-center text-sm text-slate-500">
+                Loading loan queue...
+              </div>
+            ) : visibleLoans.length === 0 ? (
+              <div className="rounded-2xl border border-slate-800 bg-[#0b111c] p-10 text-center text-sm text-slate-500">
+                No loan applications match this filter.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {visibleLoans.map((loan) => {
+                  const verifyInfo = verifyMap[loan.id];
+                  const isTampered =
+                    verifyInfo?.valid === false ||
+                    loan.signatureStatus === "TAMPERED";
+
+                  return (
+                    <div
+                      key={loan.id}
+                      className={`rounded-2xl border bg-[#0b111c] p-5 flex flex-col justify-between gap-4 transition ${
+                        isTampered
+                          ? "border-rose-500/40"
+                          : "border-slate-800/90 hover:border-sky-500/30"
+                      }`}
+                    >
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p className="font-semibold text-slate-100">
+                              {loan.customerName}
+                            </p>
+                            <p className="text-xs font-mono text-slate-500">
+                              CNIC ****-{loan.cnicLast4}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <StatusBadge
+                              variant={
+                                loan.status === "APPROVED"
+                                  ? "success"
+                                  : loan.status === "REJECTED"
+                                    ? "danger"
+                                    : "warning"
+                              }
+                            >
+                              {loan.status === "APPROVED"
+                                ? "Approved"
+                                : loan.status === "REJECTED"
+                                  ? "Rejected"
+                                  : "Pending"}
+                            </StatusBadge>
+                            {isTampered && (
+                              <StatusBadge variant="danger">
+                                <ShieldAlert className="h-3 w-3" />
+                                Tampering detected
+                              </StatusBadge>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="rounded-xl border border-slate-800/80 bg-[#060a12] px-3.5 py-2.5">
+                          <p className="text-base font-semibold text-sky-300">
+                            {formatPkr(loan.requestedAmount)}{" "}
+                            <span className="text-xs font-mono font-normal text-slate-500">
+                              ({loan.termMonths} mo)
+                            </span>
+                          </p>
+                          <p className="mt-1 text-xs text-slate-300">
+                            {loan.purpose}
+                          </p>
+                        </div>
+
+                        {loan.decisionNotes && (
+                          <p className="text-xs text-slate-400">
+                            Note: {loan.decisionNotes}
+                          </p>
                         )}
                       </div>
-                      <p className="text-sm text-slate-700">
-                        <span className="font-semibold">
-                          {formatPkr(loan.requestedAmount)}
-                        </span>{" "}
-                        <span className="text-slate-400">
-                          ({loan.termMonths} mo)
-                        </span>{" "}
-                        — {loan.purpose}
-                      </p>
-                      {loan.decisionNotes && (
-                        <p className="text-xs text-slate-500">
-                          Note: {loan.decisionNotes}
-                        </p>
-                      )}
+
+                      <div className="flex items-center justify-between border-t border-slate-800/80 pt-3">
+                        <span className="text-[11px] text-slate-500">
+                          {loan.decidedByName
+                            ? `By ${loan.decidedByName}`
+                            : "Awaiting decision"}
+                        </span>
+
+                        {loan.status === "PENDING" &&
+                        loan.signatureStatus === "UNSIGNED" ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveLoan(loan);
+                              setDecisionNotes("");
+                              setDecisionErrors({});
+                            }}
+                            className="rounded-xl bg-sky-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-300 cursor-pointer"
+                          >
+                            Review &amp; decide
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={verifyingLoanId === loan.id}
+                            onClick={() => handleVerify(loan)}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-400/10 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-400/20 cursor-pointer disabled:opacity-50"
+                          >
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            <span>
+                              {verifyingLoanId === loan.id
+                                ? "Verifying..."
+                                : verifyInfo
+                                  ? verifyInfo.message
+                                  : "Verify signature"}
+                            </span>
+                          </button>
+                        )}
+                      </div>
                     </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {loan.status === "PENDING" &&
-                      loan.signatureStatus === "UNSIGNED" ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveLoan(loan);
-                            setDecisionNotes("");
-                            setDecisionErrors({});
-                          }}
-                          className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800 cursor-pointer"
-                        >
-                          Review &amp; decide
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={verifyingLoanId === loan.id}
-                          onClick={() => handleVerify(loan)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
-                        >
-                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                          <span>
-                            {verifyingLoanId === loan.id
-                              ? "Verifying..."
-                              : verifyInfo
-                                ? verifyInfo.message
-                                : "Verify signature"}
-                          </span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <Eye className="h-3.5 w-3.5 text-slate-400" />
-              Decrypted PII views are logged to the compliance audit trail.
-            </span>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-medium text-slate-500">
-                <tr>
-                  <th className="px-5 py-3">Customer</th>
-                  <th className="px-5 py-3">CNIC</th>
-                  <th className="px-5 py-3">Monthly income</th>
-                  <th className="px-5 py-3">Bank account</th>
-                  <th className="px-5 py-3">Repayment history</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {customers.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/50">
-                    <td className="px-5 py-3.5">
-                      <p className="font-medium text-slate-900">{c.fullName}</p>
-                      <p className="text-xs text-slate-400">{c.email}</p>
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">
-                      {c.cnic}
-                    </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-slate-800">
-                      {formatPkr(c.monthlyIncome)}
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">
-                      {c.bankAccount}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-slate-600 max-w-xs">
-                      {c.repaymentSummary}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {activeLoan && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-lg">
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Review Loan Application
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {activeLoan.customerName} ·{" "}
-                  {formatPkr(activeLoan.requestedAmount)} ({activeLoan.termMonths}{" "}
-                  months)
-                </p>
+                  );
+                })}
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveLoan(null)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Eye className="h-3.5 w-3.5 text-sky-400" />
+                Decrypted PII views are logged to the compliance audit trail.
+              </span>
             </div>
 
-            <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
-              {activeLoan.purpose}
-            </p>
-
-            <div className="mt-4">
-              <label
-                htmlFor="decision-notes"
-                className="block text-xs font-medium text-slate-700 mb-1.5"
-              >
-                Decision note <span className="text-rose-500">*</span>{" "}
-                (required · included in Ed25519 signature)
-              </label>
-              <textarea
-                id="decision-notes"
-                rows={3}
-                required
-                aria-required="true"
-                aria-invalid={Boolean(decisionErrors.decisionNotes)}
-                value={decisionNotes}
-                onChange={(e) => {
-                  setDecisionNotes(e.target.value);
-                  setDecisionErrors({});
-                }}
-                placeholder="Brief underwriting rationale..."
-                className={fieldInputClass(
-                  Boolean(decisionErrors.decisionNotes),
-                  "px-3 py-2"
-                )}
-              />
-              <FieldError message={decisionErrors.decisionNotes} />
-            </div>
-
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => handleDecide("REJECTED")}
-                className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
-              >
-                Reject
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => handleDecide("APPROVED")}
-                className="rounded-lg bg-black px-4 py-2 text-xs font-medium text-white hover:bg-black/80 disabled:opacity-50 cursor-pointer"
-              >
-                Approve &amp; sign
-              </button>
+            <div className="rounded-2xl border border-slate-800 bg-[#0b111c] overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-800 bg-[#070b12] text-xs font-medium uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-5 py-3.5">Customer</th>
+                    <th className="px-5 py-3.5">CNIC</th>
+                    <th className="px-5 py-3.5">Monthly income</th>
+                    <th className="px-5 py-3.5">Bank account</th>
+                    <th className="px-5 py-3.5">Repayment history</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {customers.map((c) => (
+                    <tr key={c.id} className="hover:bg-sky-500/[0.03]">
+                      <td className="px-5 py-3.5">
+                        <p className="font-medium text-slate-100">
+                          {c.fullName}
+                        </p>
+                        <p className="text-xs text-slate-500">{c.email}</p>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-sky-200 whitespace-nowrap">
+                        {c.cnic}
+                      </td>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-slate-200 font-medium">
+                        {formatPkr(c.monthlyIncome)}
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-400 whitespace-nowrap">
+                        {c.bankAccount}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-slate-400 max-w-xs">
+                        {c.repaymentSummary}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {activeLoanProof && (
-        <VerificationProofModal
-          proof={activeLoanProof}
-          onClose={() => setActiveLoanProof(null)}
-        />
-      )}
-    </div>
+        {activeLoan && (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+            <div className="w-full max-w-md rounded-2xl border border-sky-500/25 bg-[#0a101a] p-6 shadow-[0_0_50px_rgba(56,189,248,0.12)]">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-100">
+                    Review Loan Application
+                  </h2>
+                  <p className="mt-0.5 text-xs text-sky-300">
+                    {activeLoan.customerName} ·{" "}
+                    {formatPkr(activeLoan.requestedAmount)} (
+                    {activeLoan.termMonths} months)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveLoan(null)}
+                  className="rounded-lg border border-slate-800 bg-[#060a12] p-1 text-slate-400 hover:border-sky-400/40 hover:text-sky-300 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <p className="mt-4 rounded-xl border border-slate-800 bg-[#060a12] p-3.5 text-sm text-slate-300">
+                {activeLoan.purpose}
+              </p>
+
+              <div className="mt-4">
+                <label
+                  htmlFor="decision-notes"
+                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                >
+                  Decision note <span className="text-rose-400">*</span>{" "}
+                  (required · included in Ed25519 signature)
+                </label>
+                <textarea
+                  id="decision-notes"
+                  rows={3}
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(decisionErrors.decisionNotes)}
+                  value={decisionNotes}
+                  onChange={(e) => {
+                    setDecisionNotes(e.target.value);
+                    setDecisionErrors({});
+                  }}
+                  placeholder="Brief underwriting rationale..."
+                  className={fieldInputClass(
+                    Boolean(decisionErrors.decisionNotes),
+                    "px-3.5 py-2.5"
+                  )}
+                />
+                <FieldError message={decisionErrors.decisionNotes} />
+              </div>
+
+              <div className="mt-5 flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleDecide("REJECTED")}
+                  className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50 cursor-pointer"
+                >
+                  Reject
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleDecide("APPROVED")}
+                  className="rounded-xl bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300 disabled:opacity-50 cursor-pointer"
+                >
+                  Approve &amp; sign
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeLoanProof && (
+          <VerificationProofModal
+            proof={activeLoanProof}
+            onClose={() => setActiveLoanProof(null)}
+          />
+        )}
+      </div>
+    </PortalShell>
   );
 }
