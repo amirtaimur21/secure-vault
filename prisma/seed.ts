@@ -2,11 +2,11 @@
  * SecureVault Micro-Finance — Idempotent Database Seed Script
  *
  * Creates 5 demo accounts across all 4 stakeholder roles:
- *   - customer@securevault.com    (CUSTOMER — Ayesha Khan)
- *   - customer2@securevault.com   (CUSTOMER — Bilal Ahmed, for IDOR demos)
- *   - officer@securevault.com     (LOAN_OFFICER — Huda, MFA live QR enrollment)
- *   - auditor@securevault.com     (AUDITOR — Arwa, MFA live QR enrollment)
- *   - itops@securevault.com       (IT_OPS — Adil, MFA live QR enrollment)
+ *   - customer@securevault.com    (CUSTOMER — Ahmed)
+ *   - customer2@securevault.com   (CUSTOMER — Ali, for IDOR demos)
+ *   - officer@securevault.com     (LOAN_OFFICER — Amir Taimour, MFA live QR enrollment)
+ *   - auditor@securevault.com     (AUDITOR — Zeshan, MFA live QR enrollment)
+ *   - itops@securevault.com       (IT_OPS — Hadeed, MFA live QR enrollment)
  *
  * All customer PII is encrypted with AES-256-GCM before storage, decided loans
  * are signed with Ed25519, and initial events establish a valid GENESIS audit chain.
@@ -68,7 +68,7 @@ async function main() {
   const customer1 = await prisma.user.create({
     data: {
       email: "customer@securevault.com",
-      fullName: "Ayesha Khan",
+      fullName: "Ahmed",
       passwordHash: customerPass,
       role: Role.CUSTOMER,
       mfaEnabled: false,
@@ -79,7 +79,7 @@ async function main() {
   const customer2 = await prisma.user.create({
     data: {
       email: "customer2@securevault.com",
-      fullName: "Bilal Ahmed",
+      fullName: "Ali",
       passwordHash: customerPass,
       role: Role.CUSTOMER,
       mfaEnabled: false,
@@ -90,7 +90,7 @@ async function main() {
   const officer = await prisma.user.create({
     data: {
       email: "officer@securevault.com",
-      fullName: "Huda",
+      fullName: "Amir Taimour",
       passwordHash: officerPass,
       role: Role.LOAN_OFFICER,
       mfaEnabled: true,
@@ -101,7 +101,7 @@ async function main() {
   await prisma.user.create({
     data: {
       email: "auditor@securevault.com",
-      fullName: "Arwa",
+      fullName: "Zeshan",
       passwordHash: auditorPass,
       role: Role.AUDITOR,
       mfaEnabled: true,
@@ -112,7 +112,7 @@ async function main() {
   await prisma.user.create({
     data: {
       email: "itops@securevault.com",
-      fullName: "Adil",
+      fullName: "Hadeed",
       passwordHash: itopsPass,
       role: Role.IT_OPS,
       mfaEnabled: true,
